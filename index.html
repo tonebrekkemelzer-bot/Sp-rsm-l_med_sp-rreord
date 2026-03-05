@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spørreord – Norsk A1</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0f4ff;
+    --card: #ffffff;
+    --shadow: 0 4px 20px rgba(80,100,180,0.10);
+    --radius: 18px;
+
+    /* Chip colors */
+    --qword-bg: #b39ddb;
+    --qword-border: #6a1b9a;
+    --qword-text: #2d006e;
+
+    --qword-ext-bg: #ce93d8;
+    --qword-ext-border: #8e24aa;
+
+    --verb-bg: #81c784;
+    --verb-border: #388e3c;
+    --verb-text: #1b5e20;
+
+    --subj-bg: #ffd54f;
+    --subj-border: #f9a825;
+    --subj-text: #5d3a00;
+
+    --obj-bg: #ef9a9a;
+    --obj-border: #c62828;
+    --obj-text: #7f0000;
+
+    --adv-bg: #4dd0e1;
+    --adv-border: #00838f;
+    --adv-text: #003b40;
+
+    --punct-bg: #90a4ae;
+    --punct-border: #37474f;
+    --punct-text: #102027;
+
+    --correct: #43a047;
+    --wrong: #e53935;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+    color: #222;
+  }
+
+  h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.2rem;
+    color: #5c2d91;
+    text-align: center;
+    margin-bottom: 4px;
+    letter-spacing: 1px;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 1rem;
+    color: #7c7c9a;
+    margin-bottom: 20px;
+  }
+
+  /* Progress */
+  .progress-wrap {
+    max-width: 640px;
+    margin: 0 auto 18px;
+  }
+  .progress-label {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #7c5cbf;
+    margin-bottom: 4px;
+  }
+  .progress-bar-bg {
+    background: #ddd8f0;
+    border-radius: 20px;
+    height: 12px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #9c64d8, #ce93d8);
+    border-radius: 20px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* Card */
+  .card {
+    max-width: 640px;
+    margin: 0 auto 18px;
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px 20px 20px;
+  }
+
+  .sentence-number {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #aaa;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  .task-description {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  /* Dropzone */
+  .dropzone-label {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #9c64d8;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 6px;
+  }
+
+  .dropzone {
+    min-height: 72px;
+    border: 2.5px dashed #c0aee8;
+    border-radius: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px;
+    background: #faf8ff;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+    margin-bottom: 14px;
+  }
+
+  .dropzone.drag-over {
+    border-color: #9c64d8;
+    background: #f2ecff;
+  }
+
+  .dropzone-placeholder {
+    color: #ccc;
+    font-style: italic;
+    font-size: 0.95rem;
+    pointer-events: none;
+    position: absolute;
+    left: 16px;
+  }
+
+  /* Slot labels under dropzone */
+  .slot-labels {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .slot-label {
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 8px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  .slot-label.qword { background: #ede7f6; color: var(--qword-border); }
+  .slot-label.verb  { background: #e8f5e9; color: var(--verb-border); }
+  .slot-label.subj  { background: #fff8e1; color: var(--subj-border); }
+  .slot-label.other { background: #f5f5f5; color: #666; }
+
+  /* Source chips area */
+  .source-label {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #9c64d8;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+  }
+
+  .source-area {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    min-height: 52px;
+    padding: 10px 12px;
+    background: #f5f3ff;
+    border-radius: 12px;
+    border: 1.5px solid #e0d7f8;
+  }
+
+  /* Chips */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 13px;
+    border-radius: 10px;
+    border-width: 2px;
+    border-style: solid;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: grab;
+    user-select: none;
+    transition: transform 0.1s, box-shadow 0.15s, opacity 0.2s;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.10);
+    position: relative;
+  }
+
+  .chip:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,0.14); }
+  .chip:active { cursor: grabbing; transform: scale(0.97); }
+  .chip.dragging { opacity: 0.35; }
+
+  /* Color classes */
+  .chip.qword    { background: var(--qword-bg); border-color: var(--qword-border); color: var(--qword-text); }
+  .chip.qword-ext { background: var(--qword-ext-bg); border-color: var(--qword-ext-border); color: var(--qword-text); }
+  .chip.verb     { background: var(--verb-bg); border-color: var(--verb-border); color: var(--verb-text); }
+  .chip.subject  { background: var(--subj-bg); border-color: var(--subj-border); color: var(--subj-text); }
+  .chip.object   { background: var(--obj-bg); border-color: var(--obj-border); color: var(--obj-text); }
+  .chip.adverbial{ background: var(--adv-bg); border-color: var(--adv-border); color: var(--adv-text); }
+  .chip.punct    { background: var(--punct-bg); border-color: var(--punct-border); color: var(--punct-text); }
+
+  /* Puzzle connector for compound question words */
+  .chip.qword-puzzle-left {
+    border-radius: 10px;
+    border-right: 2px solid var(--qword-border);
+    padding-right: 13px;
+    margin-right: 4px;
+  }
+
+  .chip.qword-puzzle-right {
+    border-radius: 10px;
+    border-left: 2px solid var(--qword-ext-border);
+    padding-left: 13px;
+    background: var(--qword-ext-bg);
+    border-color: var(--qword-ext-border);
+  }
+
+  /* Puzzle tab: right side of left chip */
+  .chip.qword-puzzle-left::after {
+    content: '';
+    position: absolute;
+    right: -11px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 9px;
+    height: 20px;
+    background: var(--qword-bg);
+    border-top: 2px solid var(--qword-border);
+    border-bottom: 2px solid var(--qword-border);
+    border-right: 2px solid var(--qword-border);
+    border-radius: 0 7px 7px 0;
+    z-index: 2;
+  }
+
+  /* Puzzle socket: left side of right chip */
+  .chip.qword-puzzle-right::before {
+    content: '';
+    position: absolute;
+    left: -9px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 9px;
+    height: 20px;
+    background: #fff;
+    border-top: 2px solid var(--qword-ext-border);
+    border-bottom: 2px solid var(--qword-ext-border);
+    border-left: 2px solid var(--qword-ext-border);
+    border-radius: 7px 0 0 7px;
+    z-index: 3;
+  }
+
+  /* When merged in dropzone */
+  .chip-merged-group {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .chip-merged-group .chip.qword-puzzle-left::after {
+    background: var(--qword-bg);
+  }
+
+  .chip-merged-group .chip.qword-puzzle-right::before {
+    background: var(--qword-ext-bg);
+  }
+
+  /* Merged visual: remove gap, seamless join */
+  .chip-merged-group .chip.qword-puzzle-left {
+    margin-right: 0;
+  }
+
+  /* Fused state when adjacent in dropzone */
+  .chip.fused-left {
+    border-right-color: transparent !important;
+    border-radius: 10px 0 0 10px !important;
+  }
+  .chip.fused-right {
+    border-left-color: transparent !important;
+    border-radius: 0 10px 10px 0 !important;
+    background: var(--qword-ext-bg) !important;
+    border-color: var(--qword-ext-border) !important;
+  }
+
+  /* Fused merged box */
+  .merged-box {
+    display: inline-flex;
+    align-items: center;
+    border: 2.5px solid var(--qword-border);
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: default;
+    box-shadow: 0 2px 8px rgba(100,30,180,0.15);
+    animation: mergePop 0.35s cubic-bezier(.4,0,.2,1);
+  }
+
+  .merged-box .part-left {
+    background: var(--qword-bg);
+    color: var(--qword-text);
+    padding: 7px 10px 7px 13px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 800;
+    border-right: 2px dashed var(--qword-border);
+  }
+
+  .merged-box .part-right {
+    background: var(--qword-ext-bg);
+    color: var(--qword-text);
+    padding: 7px 13px 7px 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 800;
+  }
+
+  @keyframes mergePop {
+    0% { transform: scale(0.88); opacity: 0.5; }
+    60% { transform: scale(1.08); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Feedback */
+  .feedback {
+    min-height: 36px;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 10px;
+    padding: 6px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: opacity 0.3s;
+  }
+
+  .feedback.correct { background: #e8f5e9; color: #2e7d32; }
+  .feedback.wrong   { background: #ffebee; color: #c62828; }
+  .feedback.hidden  { opacity: 0; }
+
+  @keyframes correctPulse {
+    0% { box-shadow: 0 0 0 0 rgba(67,160,71,0.5); }
+    70% { box-shadow: 0 0 0 12px rgba(67,160,71,0); }
+    100% { box-shadow: 0 0 0 0 rgba(67,160,71,0); }
+  }
+
+  @keyframes wrongShake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+
+  .dropzone.correct-pulse { animation: correctPulse 0.6s ease-out; border-color: var(--correct) !important; }
+  .dropzone.wrong-shake   { animation: wrongShake 0.4s ease-out; border-color: var(--wrong) !important; }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 10px 22px;
+    border-radius: 12px;
+    border: none;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.15); }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-check { background: #7c3aed; color: #fff; }
+  .btn-clear { background: #e0d7f8; color: #5c2d91; }
+  .btn-next  { background: #43a047; color: #fff; display: none; }
+
+  /* Legend */
+  .legend {
+    max-width: 640px;
+    margin: 0 auto 16px;
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px 20px;
+  }
+
+  details summary {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #7c3aed;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  details summary::before {
+    content: '📚';
+  }
+
+  details[open] summary::after { content: ' ▲'; }
+  details:not([open]) summary::after { content: ' ▼'; }
+
+  .rule-body {
+    margin-top: 12px;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: #333;
+  }
+
+  .rule-example {
+    background: #f5f3ff;
+    border-left: 4px solid #9c64d8;
+    border-radius: 0 8px 8px 0;
+    padding: 6px 12px;
+    margin: 6px 0;
+    font-weight: 700;
+    color: #3d006e;
+  }
+
+  .rule-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 6px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  .tag-qword { background: var(--qword-bg); color: var(--qword-text); border: 1.5px solid var(--qword-border); }
+  .tag-verb  { background: var(--verb-bg); color: var(--verb-text); border: 1.5px solid var(--verb-border); }
+  .tag-subj  { background: var(--subj-bg); color: var(--subj-text); border: 1.5px solid var(--subj-border); }
+
+  /* Results */
+  .result-card {
+    max-width: 640px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px 24px;
+    display: none;
+    text-align: center;
+  }
+
+  .result-card h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    color: #7c3aed;
+    margin-bottom: 8px;
+  }
+
+  .result-score {
+    font-size: 3rem;
+    font-weight: 900;
+    color: #43a047;
+    margin: 12px 0;
+  }
+
+  .result-list {
+    text-align: left;
+    margin: 16px 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .result-list li {
+    padding: 6px 0;
+    border-bottom: 1px solid #f0eaff;
+    font-size: 0.95rem;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .result-list li.ok::before { content: '✅'; }
+  .result-list li.fail::before { content: '❌'; }
+
+  .btn-retry { background: #7c3aed; color: #fff; font-size: 1.1rem; margin-top: 16px; }
+
+  /* Compound qword hint in source */
+  .puzzle-hint {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #9c64d8;
+    text-align: center;
+    margin-top: 5px;
+    margin-bottom: 2px;
+  }
+
+  /* Touch clone */
+  #touch-clone {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.85;
+    transform: translate(-50%, -50%) rotate(4deg);
+  }
+
+  /* Colored words in rule examples */
+  .ew {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    margin: 1px 1px;
+    border-width: 1.5px;
+    border-style: solid;
+  }
+  .ew.qword     { background: var(--qword-bg); border-color: var(--qword-border); color: var(--qword-text); }
+  .ew.qword-ext { background: var(--qword-ext-bg); border-color: var(--qword-ext-border); color: var(--qword-text); }
+  .ew.verb      { background: var(--verb-bg); border-color: var(--verb-border); color: var(--verb-text); }
+  .ew.subject   { background: var(--subj-bg); border-color: var(--subj-border); color: var(--subj-text); }
+  .ew.object    { background: var(--obj-bg); border-color: var(--obj-border); color: var(--obj-text); }
+  .ew.adverbial { background: var(--adv-bg); border-color: var(--adv-border); color: var(--adv-text); }
+  .ew.punct     { background: var(--punct-bg); border-color: var(--punct-border); color: var(--punct-text); }
+
+  /* Puzzle effect for compound qwords in rule examples */
+  .ew.qword-puzzle {
+    border-radius: 6px;
+    border-right: 1.5px solid var(--qword-border);
+    padding-right: 10px;
+    position: relative;
+    margin-right: 4px;
+  }
+  .ew.qword-puzzle::after {
+    content: '';
+    position: absolute;
+    right: -9px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 7px;
+    height: 14px;
+    background: var(--qword-bg);
+    border-top: 1.5px solid var(--qword-border);
+    border-bottom: 1.5px solid var(--qword-border);
+    border-right: 1.5px solid var(--qword-border);
+    border-radius: 0 5px 5px 0;
+    z-index: 2;
+  }
+  .ew.qword-ext-puzzle {
+    border-radius: 6px;
+    border-left: 1.5px solid var(--qword-ext-border);
+    padding-left: 10px;
+    position: relative;
+    margin-left: 0;
+  }
+  .ew.qword-ext-puzzle::before {
+    content: '';
+    position: absolute;
+    left: -7px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 7px;
+    height: 14px;
+    background: #fff;
+    border-top: 1.5px solid var(--qword-ext-border);
+    border-bottom: 1.5px solid var(--qword-ext-border);
+    border-left: 1.5px solid var(--qword-ext-border);
+    border-radius: 5px 0 0 5px;
+    z-index: 3;
+  }
+  .puzzle-symbol {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 1rem;
+    vertical-align: middle;
+    opacity: 0.85;
+  }
+</style>
+</head>
+<body>
+
+<h1>❓ Spørsmål med spørreord</h1>
+<p class="subtitle">Dra ordene til riktig plass og bygg spørsmål! 🇳🇴</p>
+
+<div class="progress-wrap">
+  <div class="progress-label" id="progress-label">Spørsmål 1 av 10</div>
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progress-bar" style="width:10%"></div>
+  </div>
+</div>
+
+<!-- Rule panel -->
+<div class="legend">
+  <details>
+    <summary>Grammatikkregler – spørsmål med spørreord</summary>
+    <div class="rule-body">
+      <p><strong>Rekkefølge i hv-spørsmål:</strong></p>
+      <p>
+        <span class="rule-tag tag-qword">1. Spørreord</span>
+        <span class="rule-tag tag-verb">2. Verb</span>
+        <span class="rule-tag tag-subj">3. Subjekt</span>
+        (+ objekt/tid/sted)
+      </p>
+      <div class="rule-example"><span class="ew qword">Hva</span> <span class="ew verb">spiser</span> <span class="ew subject">du</span> <span class="ew punct">?</span> 🍕</div>
+      <div class="rule-example"><span class="ew qword">Hvor</span> <span class="ew verb">bor</span> <span class="ew subject">hun</span> <span class="ew punct">?</span> 🗺️</div>
+      <div class="rule-example"><span class="ew qword">Når</span> <span class="ew verb">kommer</span> <span class="ew subject">de</span> <span class="ew punct">?</span> 📅</div>
+      <hr style="margin:10px 0; border:none; border-top:1px solid #ede7f6;">
+      <p><strong>Spørreord med tillegg 🧩</strong></p>
+      <p>Noen spørreord tar et substantiv med seg. De to ordene hører <em>alltid</em> sammen!</p>
+      <div class="rule-example"><span class="ew qword qword-puzzle">Hvilken</span><span class="ew qword-ext qword-ext-puzzle">film</span> <span class="ew verb">liker</span> <span class="ew subject">du</span> <span class="ew punct">?</span> 🎬</div>
+      <div class="rule-example"><span class="ew qword qword-puzzle">Hvor mange</span><span class="ew qword-ext qword-ext-puzzle">barn</span> <span class="ew verb">har</span> <span class="ew subject">du</span> <span class="ew punct">?</span> 👶</div>
+      <div class="rule-example"><span class="ew qword qword-puzzle">Hva slags</span><span class="ew qword-ext qword-ext-puzzle">mat</span> <span class="ew verb">spiser</span> <span class="ew subject">han</span> <span class="ew punct">?</span> 🍜</div>
+    </div>
+  </details>
+</div>
+
+<!-- Main card -->
+<div class="card" id="task-card">
+  <div class="sentence-number" id="sentence-number">Spørsmål 1</div>
+  <div class="task-description" id="task-desc">Bygg spørsmålet:</div>
+
+  <div class="dropzone-label">🔤 Setningen din:</div>
+  <div class="dropzone" id="dropzone">
+    <span class="dropzone-placeholder" id="dz-placeholder">Dra ordene hit...</span>
+  </div>
+
+
+  <div class="feedback hidden" id="feedback"></div>
+
+  <div class="source-label">🃏 Ord å bruke:</div>
+  <div class="source-area" id="source-area"></div>
+
+  <div style="margin-top:14px;" class="btn-row">
+    <button class="btn btn-check" id="btn-check" onclick="checkAnswer()">✔ Sjekk</button>
+    <button class="btn btn-clear" onclick="clearDropzone()">↺ Tøm</button>
+    <button class="btn btn-next" id="btn-next" onclick="nextSentence()">Neste →</button>
+  </div>
+</div>
+
+<div class="result-card" id="result-card">
+  <h2>🎉 Ferdig!</h2>
+  <div class="result-score" id="result-score"></div>
+  <p id="result-text"></p>
+  <ul class="result-list" id="result-list"></ul>
+  <button class="btn btn-retry" onclick="restartGame()">🔄 Prøv igjen</button>
+</div>
+
+<div id="touch-clone"></div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+// Each chip: { word, cls, group? }
+// cls: qword | qword-ext | verb | subject | object | adverbial | punct
+// Compound qword pairs share a group string (e.g. "hvilken_film")
+// valid: array of arrays (word strings in order)
+
+const ALL_SENTENCES = [
+  // Simple question words
+  {
+    desc: "Hva spiser hun?",
+    chips: [
+      { word:"Hva", cls:"qword" },
+      { word:"spiser", cls:"verb" },
+      { word:"hun", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hva","spiser","hun","?"]]
+  },
+  {
+    desc: "Hvor bor du?",
+    chips: [
+      { word:"Hvor", cls:"qword" },
+      { word:"bor", cls:"verb" },
+      { word:"du", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvor","bor","du","?"]]
+  },
+  {
+    desc: "Hvem er han?",
+    chips: [
+      { word:"Hvem", cls:"qword" },
+      { word:"er", cls:"verb" },
+      { word:"han", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvem","er","han","?"]]
+  },
+  {
+    desc: "Når kommer de?",
+    chips: [
+      { word:"Når", cls:"qword" },
+      { word:"kommer", cls:"verb" },
+      { word:"de", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Når","kommer","de","?"]]
+  },
+  {
+    desc: "Hvorfor gråter barnet?",
+    chips: [
+      { word:"Hvorfor", cls:"qword" },
+      { word:"gråter", cls:"verb" },
+      { word:"barnet", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvorfor","gråter","barnet","?"]]
+  },
+  {
+    desc: "Hva leser de?",
+    chips: [
+      { word:"Hva", cls:"qword" },
+      { word:"leser", cls:"verb" },
+      { word:"de", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hva","leser","de","?"]]
+  },
+  {
+    desc: "Hvem hjelper du?",
+    chips: [
+      { word:"Hvem", cls:"qword" },
+      { word:"hjelper", cls:"verb" },
+      { word:"du", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvem","hjelper","du","?"]]
+  },
+  // Compound question words
+  {
+    desc: "Hvilken film liker du?",
+    chips: [
+      { word:"Hvilken", cls:"qword", group:"qw1" },
+      { word:"film", cls:"qword-ext", group:"qw1" },
+      { word:"liker", cls:"verb" },
+      { word:"du", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvilken","film","liker","du","?"]]
+  },
+  {
+    desc: "Hvor mange søsken har du?",
+    chips: [
+      { word:"Hvor mange", cls:"qword", group:"qw2" },
+      { word:"søsken", cls:"qword-ext", group:"qw2" },
+      { word:"har", cls:"verb" },
+      { word:"du", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvor mange","søsken","har","du","?"]]
+  },
+  {
+    desc: "Hva slags mat spiser han?",
+    chips: [
+      { word:"Hva slags", cls:"qword", group:"qw3" },
+      { word:"mat", cls:"qword-ext", group:"qw3" },
+      { word:"spiser", cls:"verb" },
+      { word:"han", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hva slags","mat","spiser","han","?"]]
+  },
+  {
+    desc: "Hvilken bok leser hun?",
+    chips: [
+      { word:"Hvilken", cls:"qword", group:"qw4" },
+      { word:"bok", cls:"qword-ext", group:"qw4" },
+      { word:"leser", cls:"verb" },
+      { word:"hun", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvilken","bok","leser","hun","?"]]
+  },
+  {
+    desc: "Hvor mye kaffe drikker du?",
+    chips: [
+      { word:"Hvor mye", cls:"qword", group:"qw5" },
+      { word:"kaffe", cls:"qword-ext", group:"qw5" },
+      { word:"drikker", cls:"verb" },
+      { word:"du", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvor mye","kaffe","drikker","du","?"]]
+  },
+  {
+    desc: "Hva slags musikk hører de på?",
+    chips: [
+      { word:"Hva slags", cls:"qword", group:"qw6" },
+      { word:"musikk", cls:"qword-ext", group:"qw6" },
+      { word:"hører", cls:"verb" },
+      { word:"de", cls:"subject" },
+      { word:"på", cls:"adverbial" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hva slags","musikk","hører","de","på","?"]]
+  },
+  {
+    desc: "Hvilke land besøker han?",
+    chips: [
+      { word:"Hvilke", cls:"qword", group:"qw7" },
+      { word:"land", cls:"qword-ext", group:"qw7" },
+      { word:"besøker", cls:"verb" },
+      { word:"han", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvilke","land","besøker","han","?"]]
+  },
+  {
+    desc: "Hvor mange timer sover du?",
+    chips: [
+      { word:"Hvor mange", cls:"qword", group:"qw8" },
+      { word:"timer", cls:"qword-ext", group:"qw8" },
+      { word:"sover", cls:"verb" },
+      { word:"du", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvor mange","timer","sover","du","?"]]
+  },
+  {
+    desc: "Hvorfor jobber han her?",
+    chips: [
+      { word:"Hvorfor", cls:"qword" },
+      { word:"jobber", cls:"verb" },
+      { word:"han", cls:"subject" },
+      { word:"her", cls:"adverbial" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvorfor","jobber","han","her","?"]]
+  },
+  {
+    desc: "Hva kjøper de?",
+    chips: [
+      { word:"Hva", cls:"qword" },
+      { word:"kjøper", cls:"verb" },
+      { word:"de", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hva","kjøper","de","?"]]
+  },
+  {
+    desc: "Når spiser dere middag?",
+    chips: [
+      { word:"Når", cls:"qword" },
+      { word:"spiser", cls:"verb" },
+      { word:"dere", cls:"subject" },
+      { word:"middag", cls:"object" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Når","spiser","dere","middag","?"]]
+  },
+  // --- 19–50 ---
+  {
+    desc: "Hvor jobber hun?",
+    chips: [
+      { word:"Hvor", cls:"qword" },
+      { word:"jobber", cls:"verb" },
+      { word:"hun", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvor","jobber","hun","?"]]
+  },
+  {
+    desc: "Hva heter du?",
+    chips: [
+      { word:"Hva", cls:"qword" },
+      { word:"heter", cls:"verb" },
+      { word:"du", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hva","heter","du","?"]]
+  },
+  {
+    desc: "Hvem ringer han?",
+    chips: [
+      { word:"Hvem", cls:"qword" },
+      { word:"ringer", cls:"verb" },
+      { word:"han", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvem","ringer","han","?"]]
+  },
+  {
+    desc: "Når sover du?",
+    chips: [
+      { word:"Når", cls:"qword" },
+      { word:"sover", cls:"verb" },
+      { word:"du", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Når","sover","du","?"]]
+  },
+  {
+    desc: "Hvorfor ler hun?",
+    chips: [
+      { word:"Hvorfor", cls:"qword" },
+      { word:"ler", cls:"verb" },
+      { word:"hun", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvorfor","ler","hun","?"]]
+  },
+  {
+    desc: "Hva drikker de?",
+    chips: [
+      { word:"Hva", cls:"qword" },
+      { word:"drikker", cls:"verb" },
+      { word:"de", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hva","drikker","de","?"]]
+  },
+  {
+    desc: "Hvem hjelper hun?",
+    chips: [
+      { word:"Hvem", cls:"qword" },
+      { word:"hjelper", cls:"verb" },
+      { word:"hun", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvem","hjelper","hun","?"]]
+  },
+  {
+    desc: "Hvor bor de?",
+    chips: [
+      { word:"Hvor", cls:"qword" },
+      { word:"bor", cls:"verb" },
+      { word:"de", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvor","bor","de","?"]]
+  },
+  {
+    desc: "Hva lager han?",
+    chips: [
+      { word:"Hva", cls:"qword" },
+      { word:"lager", cls:"verb" },
+      { word:"han", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hva","lager","han","?"]]
+  },
+  {
+    desc: "Når begynner kurset?",
+    chips: [
+      { word:"Når", cls:"qword" },
+      { word:"begynner", cls:"verb" },
+      { word:"kurset", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Når","begynner","kurset","?"]]
+  },
+  {
+    desc: "Hvem synger der?",
+    chips: [
+      { word:"Hvem", cls:"qword" },
+      { word:"synger", cls:"verb" },
+      { word:"der", cls:"adverbial" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvem","synger","der","?"]]
+  },
+  {
+    desc: "Hvorfor studerer du norsk?",
+    chips: [
+      { word:"Hvorfor", cls:"qword" },
+      { word:"studerer", cls:"verb" },
+      { word:"du", cls:"subject" },
+      { word:"norsk", cls:"object" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvorfor","studerer","du","norsk","?"]]
+  },
+  {
+    desc: "Hva skriver du?",
+    chips: [
+      { word:"Hva", cls:"qword" },
+      { word:"skriver", cls:"verb" },
+      { word:"du", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hva","skriver","du","?"]]
+  },
+  {
+    desc: "Hvem kommer i dag?",
+    chips: [
+      { word:"Hvem", cls:"qword" },
+      { word:"kommer", cls:"verb" },
+      { word:"i dag", cls:"adverbial" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvem","kommer","i dag","?"]]
+  },
+  {
+    desc: "Hvor er toalettet?",
+    chips: [
+      { word:"Hvor", cls:"qword" },
+      { word:"er", cls:"verb" },
+      { word:"toalettet", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvor","er","toalettet","?"]]
+  },
+  {
+    desc: "Hva betyr dette?",
+    chips: [
+      { word:"Hva", cls:"qword" },
+      { word:"betyr", cls:"verb" },
+      { word:"dette", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hva","betyr","dette","?"]]
+  },
+  // Compound – new
+  {
+    desc: "Hvilket språk snakker du?",
+    chips: [
+      { word:"Hvilket", cls:"qword", group:"qw9" },
+      { word:"språk", cls:"qword-ext", group:"qw9" },
+      { word:"snakker", cls:"verb" },
+      { word:"du", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvilket","språk","snakker","du","?"]]
+  },
+  {
+    desc: "Hva slags arbeid gjør han?",
+    chips: [
+      { word:"Hva slags", cls:"qword", group:"qw10" },
+      { word:"arbeid", cls:"qword-ext", group:"qw10" },
+      { word:"gjør", cls:"verb" },
+      { word:"han", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hva slags","arbeid","gjør","han","?"]]
+  },
+  {
+    desc: "Hvor mange epler spiser du?",
+    chips: [
+      { word:"Hvor mange", cls:"qword", group:"qw11" },
+      { word:"epler", cls:"qword-ext", group:"qw11" },
+      { word:"spiser", cls:"verb" },
+      { word:"du", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvor mange","epler","spiser","du","?"]]
+  },
+  {
+    desc: "Hvilke dager jobber du?",
+    chips: [
+      { word:"Hvilke", cls:"qword", group:"qw12" },
+      { word:"dager", cls:"qword-ext", group:"qw12" },
+      { word:"jobber", cls:"verb" },
+      { word:"du", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvilke","dager","jobber","du","?"]]
+  },
+  {
+    desc: "Hvor mye melk drikker hun?",
+    chips: [
+      { word:"Hvor mye", cls:"qword", group:"qw13" },
+      { word:"melk", cls:"qword-ext", group:"qw13" },
+      { word:"drikker", cls:"verb" },
+      { word:"hun", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvor mye","melk","drikker","hun","?"]]
+  },
+  {
+    desc: "Hvilke farger liker du?",
+    chips: [
+      { word:"Hvilke", cls:"qword", group:"qw14" },
+      { word:"farger", cls:"qword-ext", group:"qw14" },
+      { word:"liker", cls:"verb" },
+      { word:"du", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvilke","farger","liker","du","?"]]
+  },
+  {
+    desc: "Hva slags sport driver han med?",
+    chips: [
+      { word:"Hva slags", cls:"qword", group:"qw15" },
+      { word:"sport", cls:"qword-ext", group:"qw15" },
+      { word:"driver", cls:"verb" },
+      { word:"han", cls:"subject" },
+      { word:"med", cls:"adverbial" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hva slags","sport","driver","han","med","?"]]
+  },
+  {
+    desc: "Hvor mange katter har dere?",
+    chips: [
+      { word:"Hvor mange", cls:"qword", group:"qw16" },
+      { word:"katter", cls:"qword-ext", group:"qw16" },
+      { word:"har", cls:"verb" },
+      { word:"dere", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvor mange","katter","har","dere","?"]]
+  },
+  {
+    desc: "Hvilket nummer bor du i?",
+    chips: [
+      { word:"Hvilket", cls:"qword", group:"qw17" },
+      { word:"nummer", cls:"qword-ext", group:"qw17" },
+      { word:"bor", cls:"verb" },
+      { word:"du", cls:"subject" },
+      { word:"i", cls:"adverbial" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvilket","nummer","bor","du","i","?"]]
+  },
+  {
+    desc: "Hva slags te drikker hun?",
+    chips: [
+      { word:"Hva slags", cls:"qword", group:"qw18" },
+      { word:"te", cls:"qword-ext", group:"qw18" },
+      { word:"drikker", cls:"verb" },
+      { word:"hun", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hva slags","te","drikker","hun","?"]]
+  },
+  {
+    desc: "Hvilken farge er bilen?",
+    chips: [
+      { word:"Hvilken", cls:"qword", group:"qw19" },
+      { word:"farge", cls:"qword-ext", group:"qw19" },
+      { word:"er", cls:"verb" },
+      { word:"bilen", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvilken","farge","er","bilen","?"]]
+  },
+  {
+    desc: "Hvor mye brød spiser han?",
+    chips: [
+      { word:"Hvor mye", cls:"qword", group:"qw20" },
+      { word:"brød", cls:"qword-ext", group:"qw20" },
+      { word:"spiser", cls:"verb" },
+      { word:"han", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvor mye","brød","spiser","han","?"]]
+  },
+  {
+    desc: "Hvilke land ønsker du å besøke?",
+    chips: [
+      { word:"Hvilke", cls:"qword", group:"qw21" },
+      { word:"land", cls:"qword-ext", group:"qw21" },
+      { word:"ønsker", cls:"verb" },
+      { word:"du", cls:"subject" },
+      { word:"å besøke", cls:"object" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvilke","land","ønsker","du","å besøke","?"]]
+  },
+  {
+    desc: "Hva slags ost kjøper de?",
+    chips: [
+      { word:"Hva slags", cls:"qword", group:"qw22" },
+      { word:"ost", cls:"qword-ext", group:"qw22" },
+      { word:"kjøper", cls:"verb" },
+      { word:"de", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hva slags","ost","kjøper","de","?"]]
+  },
+  {
+    desc: "Hvor mange timer arbeider du?",
+    chips: [
+      { word:"Hvor mange", cls:"qword", group:"qw23" },
+      { word:"timer", cls:"qword-ext", group:"qw23" },
+      { word:"arbeider", cls:"verb" },
+      { word:"du", cls:"subject" },
+      { word:"?", cls:"punct" },
+    ],
+    valid: [["Hvor mange","timer","arbeider","du","?"]]
+  },
+];
+
+// Shuffle
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let sentences, currentIdx, results, answered;
+
+function initGame() {
+  sentences = shuffle(ALL_SENTENCES).slice(0, 10);
+  currentIdx = 0;
+  results = [];
+  answered = false;
+  document.getElementById('result-card').style.display = 'none';
+  document.getElementById('task-card').style.display = 'block';
+  loadSentence();
+}
+
+function loadSentence() {
+  answered = false;
+  const s = sentences[currentIdx];
+  document.getElementById('sentence-number').textContent = `Spørsmål ${currentIdx+1}`;
+  document.getElementById('task-desc').textContent = `Bygg spørsmålet: lag riktig rekkefølge!`;
+  document.getElementById('progress-label').textContent = `Spørsmål ${currentIdx+1} av 10`;
+  document.getElementById('progress-bar').style.width = `${(currentIdx+1)*10}%`;
+
+  setFeedback('', '');
+  document.getElementById('btn-next').style.display = 'none';
+  document.getElementById('btn-check').style.display = 'inline-block';
+
+  // Clear zones
+  const dz = document.getElementById('dropzone');
+  const sa = document.getElementById('source-area');
+  dz.innerHTML = '<span class="dropzone-placeholder" id="dz-placeholder">Dra ordene hit...</span>';
+  sa.innerHTML = '';
+
+  // Shuffle chips and render in source
+  const chips = shuffle(s.chips);
+  chips.forEach(ch => renderChip(ch, sa, 'source'));
+  updatePlaceholder();
+  updateFusion();
+}
+
+// ─── CHIP RENDERING ────────────────────────────────────────────────────────────
+function makeChipEl(ch, location) {
+  const el = document.createElement('div');
+  el.className = 'chip ' + ch.cls;
+  el.textContent = ch.word;
+  el.dataset.word = ch.word;
+  el.dataset.cls = ch.cls;
+  el.dataset.group = ch.group || '';
+  el.dataset.location = location;
+
+  // Puzzle visual classes for compound qwords
+  if (ch.cls === 'qword' && ch.group) {
+    el.classList.add('qword-puzzle-left');
+  }
+  if (ch.cls === 'qword-ext') {
+    el.classList.add('qword-puzzle-right');
+  }
+
+  setupDrag(el);
+  setupTouch(el);
+  return el;
+}
+
+function renderChip(ch, container, location) {
+  const el = makeChipEl(ch, location);
+  container.appendChild(el);
+  return el;
+}
+
+function chipEmoji(cls) {
+  const map = {
+    qword: '❓', 'qword-ext': '🔗',
+    verb: '🏃', subject: '🧑', object: '🎯',
+    adverbial: '📍', punct: '✏️'
+  };
+  return map[cls] || '';
+}
+
+// ─── FUSION LOGIC ─────────────────────────────────────────────────────────────
+// After any drop, check if qword and qword-ext of same group are adjacent in dropzone
+function updateFusion() {
+  const dz = document.getElementById('dropzone');
+  const chips = [...dz.querySelectorAll('.chip')];
+
+  // Remove old merged-box wrappers (unwrap first)
+  dz.querySelectorAll('.merged-box').forEach(mb => {
+    // already handled inline, skip double unwrap
+  });
+
+  // Find adjacent pairs (qword.group === qword-ext.group)
+  // We don't actually merge DOM here for simplicity; just add fused classes
+  chips.forEach(c => {
+    c.classList.remove('fused-left','fused-right');
+  });
+
+  for (let i=0; i<chips.length-1; i++) {
+    const a = chips[i], b = chips[i+1];
+    if (a.dataset.group && a.dataset.group === b.dataset.group
+        && a.dataset.cls === 'qword' && b.dataset.cls === 'qword-ext') {
+      a.classList.add('fused-left');
+      b.classList.add('fused-right');
+    }
+  }
+}
+
+// ─── DRAG & DROP ──────────────────────────────────────────────────────────────
+let dragEl = null;
+
+function setupDrag(el) {
+  el.setAttribute('draggable', true);
+
+  el.addEventListener('dragstart', e => {
+    dragEl = el;
+    el.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+  });
+
+  el.addEventListener('dragend', () => {
+    el.classList.remove('dragging');
+    dragEl = null;
+    updateFusion();
+    updatePlaceholder();
+  });
+
+  el.addEventListener('click', () => {
+    if (answered) return;
+    const dz = document.getElementById('dropzone');
+    const sa = document.getElementById('source-area');
+    if (el.dataset.location === 'source') {
+      dz.appendChild(el);
+      el.dataset.location = 'dropzone';
+    } else {
+      sa.appendChild(el);
+      el.dataset.location = 'source';
+    }
+    updateFusion();
+    updatePlaceholder();
+  });
+}
+
+function setupDropzone(dz) {
+  dz.addEventListener('dragover', e => {
+    e.preventDefault();
+    dz.classList.add('drag-over');
+    // Insertion indicator
+    const after = getDragAfterEl(dz, e.clientX);
+    if (after == null) {
+      dz.appendChild(dragEl);
+    } else {
+      dz.insertBefore(dragEl, after);
+    }
+  });
+
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    dz.classList.remove('drag-over');
+    dragEl.dataset.location = 'dropzone';
+    updateFusion();
+    updatePlaceholder();
+  });
+}
+
+function setupSourceDrop(sa) {
+  sa.addEventListener('dragover', e => {
+    e.preventDefault();
+    const after = getDragAfterEl(sa, e.clientX);
+    if (after == null) sa.appendChild(dragEl);
+    else sa.insertBefore(dragEl, after);
+  });
+
+  sa.addEventListener('drop', e => {
+    e.preventDefault();
+    dragEl.dataset.location = 'source';
+    updateFusion();
+    updatePlaceholder();
+  });
+}
+
+function getDragAfterEl(container, x) {
+  const draggables = [...container.querySelectorAll('.chip:not(.dragging)')];
+  return draggables.reduce((closest, child) => {
+    const box = child.getBoundingClientRect();
+    const offset = x - box.left - box.width/2;
+    if (offset < 0 && offset > closest.offset) return { offset, el: child };
+    return closest;
+  }, { offset: Number.NEGATIVE_INFINITY }).el;
+}
+
+// ─── TOUCH SUPPORT ────────────────────────────────────────────────────────────
+let touchChip = null, touchClone = null;
+
+function setupTouch(el) {
+  el.addEventListener('touchstart', e => {
+    if (answered) return;
+    touchChip = el;
+    const t = e.touches[0];
+    touchClone = el.cloneNode(true);
+    touchClone.style.cssText = `
+      position:fixed; pointer-events:none; z-index:9999;
+      opacity:0.85; transform:translate(-50%,-50%) rotate(4deg);
+      left:${t.clientX}px; top:${t.clientY}px;
+    `;
+    document.body.appendChild(touchClone);
+    el.style.opacity = '0.3';
+    e.preventDefault();
+  }, { passive: false });
+
+  el.addEventListener('touchmove', e => {
+    if (!touchClone) return;
+    const t = e.touches[0];
+    touchClone.style.left = t.clientX + 'px';
+    touchClone.style.top = t.clientY + 'px';
+    e.preventDefault();
+  }, { passive: false });
+
+  el.addEventListener('touchend', e => {
+    if (!touchClone || !touchChip) return;
+    const t = e.changedTouches[0];
+    touchClone.remove();
+    touchClone = null;
+    touchChip.style.opacity = '1';
+
+    const dz = document.getElementById('dropzone');
+    const sa = document.getElementById('source-area');
+    const dzRect = dz.getBoundingClientRect();
+    const saRect = sa.getBoundingClientRect();
+
+    if (t.clientX >= dzRect.left && t.clientX <= dzRect.right &&
+        t.clientY >= dzRect.top  && t.clientY <= dzRect.bottom) {
+      dz.appendChild(touchChip);
+      touchChip.dataset.location = 'dropzone';
+    } else if (t.clientX >= saRect.left && t.clientX <= saRect.right &&
+               t.clientY >= saRect.top  && t.clientY <= saRect.bottom) {
+      sa.appendChild(touchChip);
+      touchChip.dataset.location = 'source';
+    }
+
+    touchChip = null;
+    updateFusion();
+    updatePlaceholder();
+    e.preventDefault();
+  }, { passive: false });
+}
+
+// ─── PLACEHOLDER ──────────────────────────────────────────────────────────────
+function updatePlaceholder() {
+  const dz = document.getElementById('dropzone');
+  let ph = document.getElementById('dz-placeholder');
+  const hasChips = dz.querySelector('.chip');
+  if (hasChips) {
+    if (ph) ph.remove();
+  } else {
+    if (!ph) {
+      ph = document.createElement('span');
+      ph.className = 'dropzone-placeholder';
+      ph.id = 'dz-placeholder';
+      ph.textContent = 'Dra ordene hit...';
+      dz.appendChild(ph);
+    }
+  }
+}
+
+// ─── VALIDATION ───────────────────────────────────────────────────────────────
+function checkAnswer() {
+  if (answered) return;
+  const dz = document.getElementById('dropzone');
+  const chips = [...dz.querySelectorAll('.chip')];
+  const order = chips.map(c => c.dataset.word);
+  const s = sentences[currentIdx];
+
+  const correct = s.valid.some(v =>
+    v.length === order.length && v.every((w,i) => w === order[i])
+  );
+
+  if (correct) {
+    setFeedback('✅ Riktig! Flott jobbet! 🎉', 'correct');
+    dz.classList.add('correct-pulse');
+    setTimeout(() => dz.classList.remove('correct-pulse'), 700);
+    results.push({ sentence: order.join(' '), ok: true });
+    answered = true;
+    document.getElementById('btn-next').style.display = 'inline-block';
+    document.getElementById('btn-check').style.display = 'none';
+    // Lock chips
+    chips.forEach(c => { c.draggable = false; c.style.cursor = 'default'; });
+  } else {
+    setFeedback('❌ Ikke helt riktig. Prøv igjen! 💪', 'wrong');
+    dz.classList.add('wrong-shake');
+    setTimeout(() => dz.classList.remove('wrong-shake'), 450);
+    // If no chips in dz
+    if (order.length === 0) {
+      setFeedback('⚠️ Dra ordene inn i setningen!', 'wrong');
+    }
+  }
+}
+
+function setFeedback(msg, type) {
+  const el = document.getElementById('feedback');
+  el.textContent = msg;
+  el.className = 'feedback ' + (msg ? type : 'hidden');
+}
+
+function clearDropzone() {
+  if (answered) return;
+  const dz = document.getElementById('dropzone');
+  const sa = document.getElementById('source-area');
+  [...dz.querySelectorAll('.chip')].forEach(c => {
+    c.dataset.location = 'source';
+    sa.appendChild(c);
+    c.classList.remove('fused-left','fused-right');
+  });
+  updatePlaceholder();
+  setFeedback('','');
+}
+
+function nextSentence() {
+  currentIdx++;
+  if (currentIdx >= sentences.length) {
+    showResults();
+  } else {
+    loadSentence();
+  }
+}
+
+// ─── RESULTS ─────────────────────────────────────────────────────────────────
+function showResults() {
+  document.getElementById('task-card').style.display = 'none';
+  const rc = document.getElementById('result-card');
+  rc.style.display = 'block';
+
+  const correct = results.filter(r=>r.ok).length;
+  document.getElementById('result-score').textContent = `${correct} / ${results.length}`;
+
+  let msg = correct === results.length ? '🌟 Perfekt! Du er en mester!' :
+            correct >= 7 ? '👏 Veldig bra!' :
+            correct >= 4 ? '😊 Bra forsøk!' : '💪 Øv mer – du klarer det!';
+  document.getElementById('result-text').textContent = msg;
+
+  const ul = document.getElementById('result-list');
+  ul.innerHTML = '';
+  results.forEach(r => {
+    const li = document.createElement('li');
+    li.className = r.ok ? 'ok' : 'fail';
+    li.textContent = r.sentence;
+    ul.appendChild(li);
+  });
+}
+
+function restartGame() {
+  initGame();
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  setupDropzone(document.getElementById('dropzone'));
+  setupSourceDrop(document.getElementById('source-area'));
+  initGame();
+});
+</script>
+</body>
+</html>
